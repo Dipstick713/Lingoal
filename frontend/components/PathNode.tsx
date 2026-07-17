@@ -46,7 +46,9 @@ export function PathNode({
 
   return (
     <div
-      className={`relative flex flex-col items-center ${showStart ? "pt-10" : ""}`}
+      className={`relative flex flex-col items-center ${showStart ? "pt-10" : ""} ${
+        open ? "z-40" : "z-0"
+      }`}
       style={{ transform: `translateX(${offset}px)` }}
     >
       {showStart && (
