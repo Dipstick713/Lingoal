@@ -237,7 +237,9 @@ tested functions:
 - ✅ Modals (lesson complete, out of hearts), toasts, confetti, mascot flourishes
 
 **Bonus (implemented)**
-- ✅ Audio via browser Text-to-Speech (speaker buttons + "listen & type")
+- ✅ Audio: Web Audio **sound effects** (correct/wrong/complete/tap) that work
+  everywhere, plus **text-to-speech** for words/sentences via the Web Speech API
+  (speaker buttons + "listen & type"). See [Audio](#audio).
 - ✅ Achievements / badges system with a profile grid
 - ✅ Real leaderboard across seeded users (weekly XP)
 - ✅ Dark mode (persisted toggle)
@@ -272,6 +274,25 @@ on first boot.
 `NEXT_PUBLIC_API_URL` to the Render backend URL. `npm run build` / `npm start`.
 
 ---
+
+## Audio
+
+Two independent layers:
+
+- **Sound effects** (`lib/sfx.ts`) are synthesized with the Web Audio API — no
+  assets, no OS dependency — so the correct/wrong/complete/tap feedback plays in
+  every modern browser. Toggle with the 🔊 button in the top bar.
+- **Text-to-speech** (`lib/tts.ts`) reads words and sentences aloud via the
+  browser Web Speech API. This relies on **voices installed in the OS**. macOS
+  and Windows ship them; **many Linux distros do not**, so speech is silent until
+  a speech engine is installed, e.g. on Arch/Manjaro:
+
+  ```bash
+  sudo pacman -S espeak-ng speech-dispatcher
+  ```
+
+  The app degrades gracefully — the always-on sound effects keep the experience
+  lively even without TTS voices.
 
 ## Assumptions
 
