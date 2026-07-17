@@ -42,17 +42,19 @@ export function PathNode({
     router.push(`/lesson/${nextLesson.id}`);
   };
 
+  const showStart = isCurrent && !done;
+
   return (
     <div
-      className="relative flex flex-col items-center"
+      className={`relative flex flex-col items-center ${showStart ? "pt-10" : ""}`}
       style={{ transform: `translateX(${offset}px)` }}
     >
-      {isCurrent && !done && (
+      {showStart && (
         <motion.div
           initial={{ y: 0 }}
-          animate={{ y: [0, -6, 0] }}
+          animate={{ y: [0, -5, 0] }}
           transition={{ repeat: Infinity, duration: 1.4 }}
-          className="absolute -top-9 z-10 rounded-xl border-2 border-themed bg-surface px-3 py-1 text-xs font-black uppercase text-feather shadow"
+          className="absolute top-0 z-10 rounded-xl border-2 border-themed bg-surface px-3 py-1 text-xs font-black uppercase text-feather shadow"
         >
           Start
           <div className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-themed bg-surface" />
@@ -103,7 +105,7 @@ export function PathNode({
               initial={{ opacity: 0, scale: 0.9, y: -8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9 }}
-              className="absolute top-[100px] z-20 w-60 rounded-2xl p-4 text-white shadow-xl"
+              className={`absolute z-20 w-60 rounded-2xl p-4 text-white shadow-xl ${showStart ? "top-37.5" : "top-26"}`}
               style={{ background: STYLES[skill.state].face }}
             >
               <div className="absolute -top-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45"
