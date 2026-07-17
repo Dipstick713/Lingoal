@@ -1,0 +1,24 @@
+# Render Blueprint for the Lingoal backend (FastAPI + SQLite on a persistent disk).
+# Deploy: push to GitHub, then "New +" → "Blueprint" in the Render dashboard and
+# point it at this repo. Set CORS_ORIGINS to your deployed frontend URL.
+services:
+  - type: web
+    name: lingoal-api
+    runtime: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt"
+    # Render provides $PORT. The DB is seeded automatically on first boot.
+    startCommand: "uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      # SQLite lives on the mounted disk so progress survives restarts/deploys.
+      - key: DATABASE_URL
+        value: "sqlite:////var/data/duolingo.db"
+      # IMPORTANT: replace with your real frontend origin (e.g. Vercel URL).
+      - key: CORS_ORIGINS
+        value: "http://localhost:3000,https://your-frontend.vercel.app"
+    disk:
+      name: lingoal-data
+      mountPath: /var/data
+      sizeGB: 1
