@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+/* Enable class-based dark mode (toggled by adding `.dark` to <html>). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Duolingo-inspired design tokens, named after Duolingo's own palette
+  ("feather green", "macaw", "cardinal"…) so intent is obvious at a glance.
+*/
+@theme {
+  --color-feather: #58cc02;      /* primary green */
+  --color-feather-dark: #58a700; /* button shadow / pressed */
+  --color-mask: #89e219;         /* light green accent */
+  --color-macaw: #1cb0f6;        /* blue */
+  --color-macaw-dark: #1899d6;
+  --color-cardinal: #ff4b4b;     /* hearts / wrong */
+  --color-cardinal-dark: #ea2b2b;
+  --color-bee: #ffc800;          /* XP yellow */
+  --color-fox: #ff9600;          /* streak orange */
+  --color-beetle: #ce82ff;       /* purple */
+  --color-humpback: #a560e8;
+  --color-eel: #4b4b4b;          /* dark text */
+  --color-wolf: #777777;         /* secondary text */
+  --color-hare: #afafaf;         /* muted */
+  --color-swan: #e5e5e5;         /* borders */
+  --color-polar: #f7f7f7;        /* light bg */
+
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+}
+
+/*
+  Semantic surface variables that flip between light and dark themes.
+  Components reference these so one class toggle restyles the whole app.
+*/
+:root {
+  --surface: #ffffff;
+  --surface-alt: #f7f7f7;
+  --surface-raised: #ffffff;
+  --border: #e5e5e5;
+  --text: #3c3c3c;
+  --text-muted: #777777;
+}
+
+.dark {
+  --surface: #131f24;       /* Duolingo "midnight" */
+  --surface-alt: #0f181c;
+  --surface-raised: #1c2b33;
+  --border: #37464f;
+  --text: #f1f7fb;
+  --text-muted: #8b9aa3;
+}
+
+body {
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer utilities {
+  .bg-surface { background-color: var(--surface); }
+  .bg-surface-alt { background-color: var(--surface-alt); }
+  .bg-raised { background-color: var(--surface-raised); }
+  .border-themed { border-color: var(--border); }
+  .text-body { color: var(--text); }
+  .text-muted-c { color: var(--text-muted); }
+}
+
+/*
+  Signature Duolingo 3D button: a colored face on a darker "lip" that
+  compresses when pressed (bottom box-shadow shrinks on :active).
+*/
+@layer components {
+  .duo-btn {
+    @apply relative inline-flex items-center justify-center gap-2 rounded-2xl
+           px-5 py-3 font-extrabold uppercase tracking-wide text-white
+           transition-all duration-75 select-none cursor-pointer;
+    box-shadow: 0 4px 0 0 var(--btn-shadow, var(--color-feather-dark));
+  }
+  .duo-btn:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 0 var(--btn-shadow, var(--color-feather-dark));
+  }
+  .duo-btn:disabled { @apply cursor-not-allowed opacity-50; }
+
+  .duo-btn-green { background: var(--color-feather); --btn-shadow: var(--color-feather-dark); }
+  .duo-btn-blue  { background: var(--color-macaw);   --btn-shadow: var(--color-macaw-dark); }
+  .duo-btn-red   { background: var(--color-cardinal); --btn-shadow: var(--color-cardinal-dark); }
+  .duo-btn-ghost {
+    background: var(--surface); color: var(--text-muted);
+    border: 2px solid var(--border); box-shadow: 0 2px 0 0 var(--border);
+  }
+
+  /* Neutral outlined answer-choice card with the same tactile press. */
+  .duo-choice {
+    @apply relative rounded-2xl border-2 px-4 py-3 font-bold cursor-pointer
+           transition-all duration-75 select-none text-left;
+    background: var(--surface);
+    border-color: var(--border);
+    box-shadow: 0 2px 0 0 var(--border);
+    color: var(--text);
+  }
+  .duo-choice:active:not(.duo-choice-disabled) {
+    transform: translateY(1px); box-shadow: 0 1px 0 0 var(--border);
+  }
+  .duo-choice-selected {
+    border-color: var(--color-macaw);
+    background: color-mix(in srgb, var(--color-macaw) 12%, var(--surface));
+    box-shadow: 0 2px 0 0 var(--color-macaw);
+    color: var(--color-macaw-dark);
+  }
+  .duo-choice-correct {
+    border-color: var(--color-feather);
+    background: color-mix(in srgb, var(--color-feather) 15%, var(--surface));
+    box-shadow: 0 2px 0 0 var(--color-feather);
+  }
+  .duo-choice-wrong {
+    border-color: var(--color-cardinal);
+    background: color-mix(in srgb, var(--color-cardinal) 12%, var(--surface));
+    box-shadow: 0 2px 0 0 var(--color-cardinal);
+  }
+  .duo-choice-disabled { @apply pointer-events-none opacity-70; }
+
+  .card {
+    @apply rounded-2xl border-2 p-4;
+    background: var(--surface-raised);
+    border-color: var(--border);
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+@keyframes pop-in {
+  0% { transform: scale(0.8); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.animate-pop { animation: pop-in 0.2s ease-out; }
