@@ -282,17 +282,14 @@ Two independent layers:
 - **Sound effects** (`lib/sfx.ts`) are synthesized with the Web Audio API — no
   assets, no OS dependency — so the correct/wrong/complete/tap feedback plays in
   every modern browser. Toggle with the 🔊 button in the top bar.
-- **Text-to-speech** (`lib/tts.ts`) reads words and sentences aloud via the
-  browser Web Speech API. This relies on **voices installed in the OS**. macOS
-  and Windows ship them; **many Linux distros do not**, so speech is silent until
-  a speech engine is installed, e.g. on Arch/Manjaro:
-
-  ```bash
-  sudo pacman -S espeak-ng speech-dispatcher
-  ```
-
-  The app degrades gracefully — the always-on sound effects keep the experience
-  lively even without TTS voices.
+- **Text-to-speech** reads words and sentences aloud. It prefers the browser
+  Web Speech API for natural voices, but those depend on **voices installed in
+  the OS** (macOS/Windows ship them; many Linux distros do not). When no OS voice
+  is available, the app transparently falls back to a **bundled offline engine**
+  (`lib/mespeakTts.ts` — meSpeak/espeak pre-bundled to
+  `public/mespeak/mespeak.bundle.js`, lazy-loaded only when needed), so exercise
+  audio works **everywhere**, including a bare Linux box. Rebuild that bundle
+  with `npm run build:mespeak`.
 
 ## Assumptions
 
