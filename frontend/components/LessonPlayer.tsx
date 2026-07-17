@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { FeedbackBar } from "./FeedbackBar";
 import { HeartIcon } from "./Icons";
@@ -14,6 +14,7 @@ import { Translate } from "./exercises/Translate";
 import { TypeAnswer } from "./exercises/TypeAnswer";
 import { canCheck, toAnswerPayload, type ExerciseValue } from "./exercises/types";
 import { useCheckAnswer, useCompleteLesson } from "@/lib/queries";
+import { playComplete, playCorrect, playWrong } from "@/lib/sfx";
 import type { CheckResponse, CompleteResponse, Exercise, Lesson } from "@/lib/types";
 
 function renderExercise(ex: Exercise, props: Parameters<typeof MultipleChoice>[0]) {
@@ -63,8 +64,6 @@ export function LessonPlayer({ lesson, initialHearts }: { lesson: Lesson; initia
     [wrongIds, originalTotal]
   );
 
-  if (finished) return <LessonComplete result={finished} accuracy={accuracy} />;
-
   const submit = async () => {
     if (!canCheck(current, value)) return;
     try {
@@ -75,7 +74,10 @@ export function LessonPlayer({ lesson, initialHearts }: { lesson: Lesson; initia
       setResult(res);
       setHearts(res.hearts);
       setPhase("checked");
-      if (!res.correct) {
+      if (res.correct) {
+        playCorrect();
+      } else {
+        playWrong();
         setWrongIds((w) => new Set(w).add(current.id));
       }
     } catch {
@@ -99,6 +101,7 @@ export function LessonPlayer({ lesson, initialHearts }: { lesson: Lesson; initia
           correct: originalTotal - wrongIds.size,
           total: originalTotal,
         });
+        playComplete();
         setFinished(done);
         return;
       }
@@ -115,6 +118,25 @@ export function LessonPlayer({ lesson, initialHearts }: { lesson: Lesson; initia
       setCursor((c) => c + 1);
     }
   };
+
+  // Enter checks the answer, then advances — keyboard-first like Duolingo.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Enter" || showOutOfHearts || finished) return;
+      e.preventDefault();
+      if (phase === "answering") {
+        if (canCheck(current, value)) submit();
+      } else {
+        advance();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, value, result, showOutOfHearts, current, hearts, finished]);
+
+  // Rendered after all hooks so hook order stays stable.
+  if (finished) return <LessonComplete result={finished} accuracy={accuracy} />;
 
   const exerciseProps = {
     exercise: current,

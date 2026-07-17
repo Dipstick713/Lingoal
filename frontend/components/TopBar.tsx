@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 import { useMe } from "@/lib/queries";
+import { sfxEnabled, setSfxEnabled } from "@/lib/sfx";
 import { useTheme } from "@/lib/theme";
 import { FlameIcon, GemIcon, HeartIcon } from "./Icons";
 
@@ -40,6 +42,13 @@ function Pill({
 export function TopBar() {
   const { data: me } = useMe();
   const { theme, toggle } = useTheme();
+  const [sound, setSound] = useState(true);
+  useEffect(() => setSound(sfxEnabled()), []);
+  const toggleSound = () => {
+    const next = !sound;
+    setSound(next);
+    setSfxEnabled(next);
+  };
 
   return (
     <header className="sticky top-0 z-30 border-b-2 border-themed bg-surface/95 backdrop-blur">
@@ -68,6 +77,13 @@ export function TopBar() {
             color="var(--color-cardinal)"
             href="/shop"
           />
+          <button
+            onClick={toggleSound}
+            aria-label="Toggle sound effects"
+            className="text-xl transition-transform hover:scale-110"
+          >
+            {sound ? "🔊" : "🔇"}
+          </button>
           <button
             onClick={toggle}
             aria-label="Toggle theme"

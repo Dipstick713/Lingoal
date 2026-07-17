@@ -59,11 +59,13 @@ export function PathNode({
         </motion.div>
       )}
 
-      <button
+      <motion.button
         onClick={() => (locked ? null : setOpen((o) => !o))}
         disabled={locked}
         aria-label={skill.title}
         className="group relative"
+        whileHover={locked ? {} : { scale: 1.06 }}
+        whileTap={locked ? {} : { scale: 0.94 }}
       >
         <ProgressRing
           progress={done ? 1 : skill.max_crowns ? skill.crowns / skill.max_crowns : 0}
@@ -83,7 +85,7 @@ export function PathNode({
             )}
           </span>
         </ProgressRing>
-      </button>
+      </motion.button>
 
       {/* Crown count badge for finished skills */}
       {done && (

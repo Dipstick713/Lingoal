@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 
+import { playTap } from "@/lib/sfx";
 import { speak } from "@/lib/tts";
-import { SpeakerIcon } from "../Icons";
+import { SpeakerButton } from "../SpeakerButton";
 import type { ExerciseProps } from "./types";
 
 // Tap-the-words / word-bank translation. Tokens tapped from the bank fill the
@@ -23,6 +24,7 @@ export function Translate({ exercise, onChange, checked, result }: ExerciseProps
   const place = (i: number) => {
     if (checked) return;
     setPicked((p) => [...p, i]);
+    playTap();
     speak(tokens[i]);
   };
   const remove = (slot: number) => {
@@ -41,19 +43,15 @@ export function Translate({ exercise, onChange, checked, result }: ExerciseProps
     <div className="flex flex-col gap-6">
       {exercise.payload.source && (
         <div className="flex items-center gap-3">
-          <button
-            onClick={() => speak(exercise.payload.source!, "en-US")}
-            className="rounded-full bg-macaw/15 p-2 text-macaw"
-            aria-label="Play sentence"
-          >
-            <SpeakerIcon className="h-6 w-6" />
-          </button>
+          <div className="rounded-full bg-macaw/15 p-2">
+            <SpeakerButton text={exercise.payload.source} lang="en-US" />
+          </div>
           <p className="text-xl font-bold">{exercise.payload.source}</p>
         </div>
       )}
 
       {/* Answer line */}
-      <div className={`flex min-h-[60px] flex-wrap items-center gap-2 border-b-2 ${lineColor} pb-3`}>
+      <div className={`flex min-h-15 flex-wrap items-center gap-2 border-b-2 ${lineColor} pb-3`}>
         {picked.map((tokenIdx, slot) => (
           <button
             key={slot}

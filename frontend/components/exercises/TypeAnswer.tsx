@@ -3,15 +3,14 @@
 import { useEffect } from "react";
 
 import { speak } from "@/lib/tts";
-import { SpeakerIcon } from "../Icons";
+import { SpeakerButton } from "../SpeakerButton";
 import type { ExerciseProps } from "./types";
 
-// Type-the-answer, and the audio "listen & type" variant. When the exercise is
-// a `listen` type, the source is spoken (never shown) and a big play button
-// re-plays it.
+// Type-the-answer, and the audio "listen & type" variant. For `listen` the
+// source is spoken (never shown) with a big play button to replay it.
 export function TypeAnswer({ exercise, value, onChange, checked, result }: ExerciseProps) {
   const isListen = exercise.type === "listen";
-  const tts = exercise.payload.tts;
+  const tts = exercise.payload.tts ?? "";
   const source = exercise.payload.source;
   const text = typeof value === "string" ? value : "";
 
@@ -31,23 +30,13 @@ export function TypeAnswer({ exercise, value, onChange, checked, result }: Exerc
   return (
     <div className="flex flex-col gap-6">
       {isListen ? (
-        <button
-          onClick={() => tts && speak(tts)}
-          className="duo-btn duo-btn-blue w-fit px-8 py-6"
-          aria-label="Play audio"
-        >
-          <SpeakerIcon className="h-8 w-8" />
-        </button>
+        <SpeakerButton text={tts} variant="block" />
       ) : (
         source && (
           <div className="flex items-center gap-3">
-            <button
-              onClick={() => speak(source, "en-US")}
-              className="rounded-full bg-macaw/15 p-2 text-macaw"
-              aria-label="Play sentence"
-            >
-              <SpeakerIcon className="h-6 w-6" />
-            </button>
+            <div className="rounded-full bg-macaw/15 p-2">
+              <SpeakerButton text={source} lang="en-US" />
+            </div>
             <p className="text-xl font-bold">{source}</p>
           </div>
         )

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { BoltIcon, CheckIcon, FlameIcon } from "@/components/Icons";
+import { CountUp } from "@/components/CountUp";
 import { Mascot } from "@/components/Mascot";
 import { celebrate } from "@/lib/confetti";
 import type { CompleteResponse } from "@/lib/types";
@@ -27,7 +28,7 @@ export function LessonComplete({
   const stats = [
     {
       label: "Total XP",
-      value: `+${result.reward.xp_earned}`,
+      value: <CountUp value={result.reward.xp_earned} prefix="+" />,
       color: "var(--color-bee)",
       icon: <BoltIcon className="h-6 w-6" />,
     },

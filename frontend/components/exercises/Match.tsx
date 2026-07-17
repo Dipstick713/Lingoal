@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { playTap } from "@/lib/sfx";
 import { speak } from "@/lib/tts";
 import type { ExerciseProps } from "./types";
 
@@ -25,6 +26,7 @@ export function Match({ exercise, onChange, checked, result }: ExerciseProps) {
 
   const tapLeft = (word: string) => {
     if (checked) return;
+    playTap();
     if (linkedLefts.has(word)) {
       // unlink
       setPairs((p) => {
