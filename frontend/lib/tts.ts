@@ -27,10 +27,20 @@ export function ttsHasVoices() {
 }
 
 export function speak(text: string, lang = "es-ES", onEnd?: () => void) {
-  if (!ttsSupported() || !text) {
+  if (!text) {
     onEnd?.();
     return;
   }
+
+  // No OS voices (e.g. Linux without a speech engine)? Use the bundled offline
+  // engine so exercise audio still works everywhere.
+  if (!ttsSupported() || !ttsHasVoices()) {
+    void import("./mespeakTts").then((m) => m.speakOffline(text, lang));
+    // meSpeak has no reliable "ended" event; approximate for UI pulse timing.
+    if (onEnd) setTimeout(onEnd, Math.min(4000, 700 + text.length * 70));
+    return;
+  }
+
   const synth = window.speechSynthesis;
   synth.cancel();
 
