@@ -1,24 +1,36 @@
-# Render Blueprint for the Lingoal backend (FastAPI + SQLite on a persistent disk).
-# Deploy: push to GitHub, then "New +" → "Blueprint" in the Render dashboard and
-# point it at this repo. Set CORS_ORIGINS to your deployed frontend URL.
+# Render Blueprint for the Lingoal backend.
+#
+# Provisions a free managed Postgres database and a FastAPI web service wired to
+# it, so learner progress persists across restarts (Render's free web tier has
+# no persistent disk, so SQLite-on-disk isn't an option there). Local dev still
+# uses SQLite — the SQLAlchemy models are identical.
+#
+# Deploy: push to GitHub, then in Render → "New +" → "Blueprint" → pick this repo.
+# After the frontend is live on Vercel, set CORS_ORIGINS to its URL and redeploy.
+databases:
+  - name: lingoal-db
+    plan: free
+    databaseName: lingoal
+    user: lingoal
+
 services:
   - type: web
     name: lingoal-api
     runtime: python
     plan: free
     buildCommand: "pip install -r requirements.txt"
-    # Render provides $PORT. The DB is seeded automatically on first boot.
+    # The database is created + seeded automatically on first boot. Render sets $PORT.
     startCommand: "uvicorn app.main:app --host 0.0.0.0 --port $PORT"
     envVars:
       - key: PYTHON_VERSION
         value: "3.12.7"
-      # SQLite lives on the mounted disk so progress survives restarts/deploys.
+      # Injected from the managed Postgres above (a postgres:// URL, which the
+      # app normalizes to the psycopg driver).
       - key: DATABASE_URL
-        value: "sqlite:////var/data/duolingo.db"
-      # IMPORTANT: replace with your real frontend origin (e.g. Vercel URL).
+        fromDatabase:
+          name: lingoal-db
+          property: connectionString
+      # IMPORTANT: after deploying the frontend, replace the placeholder with the
+      # real Vercel origin, then redeploy this service.
       - key: CORS_ORIGINS
         value: "http://localhost:3000,https://your-frontend.vercel.app"
-    disk:
-      name: lingoal-data
-      mountPath: /var/data
-      sizeGB: 1

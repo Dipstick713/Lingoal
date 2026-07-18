@@ -32,7 +32,7 @@ persisted per learner behind a clean FastAPI backend.
 | Frontend  | **Next.js 16** (App Router) · TypeScript · Tailwind CSS v4             |
 | State     | TanStack Query (server state) · Zustand (toasts/UI) · Framer Motion    |
 | Backend   | **FastAPI** · SQLAlchemy 2.0 · Pydantic v2 · Uvicorn                   |
-| Database  | **SQLite** (single file, seeded on first boot)                         |
+| Database  | **SQLite** locally · **Postgres** in production (identical models)     |
 | Tests     | Pytest (pure gamification rules)                                        |
 
 ---
@@ -265,13 +265,16 @@ feedback, hearts depletion, and lesson completion) via a headless browser.
 
 ## Deployment
 
-**Backend → Render.** A [`render.yaml`](render.yaml) blueprint provisions a web
-service plus a 1 GB persistent disk mounted at `/var/data` (so the SQLite file
-survives restarts). Set `CORS_ORIGINS` to your frontend URL. The DB seeds itself
-on first boot.
+**Backend → Render.** A [`render.yaml`](render.yaml) blueprint provisions a
+**free managed Postgres** database and a FastAPI web service wired to it, so
+progress persists across restarts. (Render's free web tier has no persistent
+disk, so the deployed instance uses Postgres; local dev still uses SQLite — the
+SQLAlchemy models are identical, and the app normalizes the `postgres://` URL to
+the psycopg driver automatically.) The schema is created and seeded on first
+boot. After the frontend is live, set `CORS_ORIGINS` to its URL and redeploy.
 
-**Frontend → Vercel.** Import `frontend/` as the project root and set
-`NEXT_PUBLIC_API_URL` to the Render backend URL. `npm run build` / `npm start`.
+**Frontend → Vercel.** Import the repo, set **Root Directory = `frontend`**, and
+set `NEXT_PUBLIC_API_URL` to the Render backend URL. Vercel auto-detects Next.js.
 
 ---
 
@@ -298,6 +301,6 @@ Two independent layers:
 - Content is intentionally small and seeded: one Spanish course, 2 units, 5
   skills, 10 lessons, exercises across all five types.
 - Audio uses the browser Web Speech API rather than shipped audio files.
-- SQLite is served from a Render persistent disk; for a larger deployment the
-  same SQLAlchemy models move to Postgres by changing `DATABASE_URL`.
+- SQLite is used for local development; the deployed instance uses Render's free
+  Postgres (same SQLAlchemy models, selected purely via `DATABASE_URL`).
 ```

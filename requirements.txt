@@ -6,3 +6,6 @@ pydantic-settings==2.7.1
 python-dotenv==1.0.1
 pytest==8.3.4
 httpx==0.28.1
+# Postgres driver — only needed when deploying with a Postgres DATABASE_URL
+# (local dev uses SQLite and never imports this).
+psycopg[binary]==3.2.13
