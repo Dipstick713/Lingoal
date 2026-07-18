@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { LessonPlayer } from "@/components/LessonPlayer";
 import { Mascot } from "@/components/Mascot";
+import { WakingServerNote } from "@/components/WakingServerNote";
 import { useLesson, useMe } from "@/lib/queries";
 
 // In Next.js 16 route `params` is a Promise — unwrapped here with React.use().
@@ -17,8 +18,9 @@ export default function LessonPage({ params }: { params: Promise<{ id: string }>
 
   if (isLoading || !me)
     return (
-      <div className="flex min-h-screen items-center justify-center bg-surface">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-2 bg-surface">
         <div className="h-16 w-16 animate-spin rounded-full border-4 border-swan border-t-feather" />
+        <WakingServerNote />
       </div>
     );
 

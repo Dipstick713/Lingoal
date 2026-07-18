@@ -3,6 +3,7 @@
 import { DailyGoal } from "@/components/DailyGoal";
 import { Mascot } from "@/components/Mascot";
 import { PathNode } from "@/components/PathNode";
+import { WakingServerNote } from "@/components/WakingServerNote";
 import { usePath } from "@/lib/queries";
 
 // A gentle left/right zig-zag so the path winds like Duolingo's.
@@ -96,8 +97,9 @@ function PathSkeleton() {
     <div className="flex flex-col items-center gap-8">
       <div className="h-20 w-full max-w-lg animate-pulse rounded-2xl bg-surface-alt" />
       {Array.from({ length: 5 }).map((_, i) => (
-        <div key={i} className="h-[88px] w-[88px] animate-pulse rounded-full bg-surface-alt" />
+        <div key={i} className="h-22 w-22 animate-pulse rounded-full bg-surface-alt" />
       ))}
+      <WakingServerNote />
     </div>
   );
 }
