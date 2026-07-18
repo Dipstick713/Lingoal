@@ -1,0 +1,34 @@
+name: Keep backend warm
+
+# Render's free web tier spins the service down after ~15 minutes of inactivity,
+# causing a ~50s cold start on the next request. This workflow pings the health
+# endpoint every 10 minutes so the demo stays responsive. Runs on GitHub's
+# infrastructure (free/unlimited on public repos) — no local machine needed.
+
+on:
+  schedule:
+    - cron: "*/10 * * * *" # every 10 minutes (comfortably under the 15-min idle)
+  workflow_dispatch: {} # allow manual runs from the Actions tab
+
+# If a run is still going when the next fires, don't pile up.
+concurrency:
+  group: keep-warm
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping backend health endpoint
+        env:
+          # Change this if the backend URL ever changes.
+          BACKEND_URL: https://lingoal-api.onrender.com/
+        run: |
+          echo "Pinging $BACKEND_URL"
+          # --max-time 90 tolerates the one slow request that wakes a cold service.
+          # Never fail the job on a timeout — the ping itself is what warms it.
+          if curl -fsS --max-time 90 "$BACKEND_URL"; then
+            echo "\nBackend is warm."
+          else
+            echo "Ping did not complete (likely a cold start) — it will be warm next run."
+          fi
